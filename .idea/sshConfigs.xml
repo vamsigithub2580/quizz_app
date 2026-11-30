@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="SshConfigs">
-    <configs>
-      <sshConfig host="172.23.23.75" id="14219af3-ebd2-4d73-bf84-2e9fefe6d3b6" keyPath="C:\Users\tempuser\.ssh\id_ed25519" port="8022" nameFormat="DESCRIPTIVE" username="u0_a435" useOpenSSHConfig="true" />
-    </configs>
-  </component>
-</project>
