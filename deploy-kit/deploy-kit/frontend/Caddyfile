@@ -1,0 +1,34 @@
+{$DOMAIN} {
+	encode gzip
+
+	# Swagger is never exposed publicly
+	handle /api/docs* {
+		respond 404
+	}
+	handle /api/api-docs* {
+		respond 404
+	}
+
+	# API: strip the /api prefix and forward to Spring Boot
+	handle /api/* {
+		# Changing questions needs the admin username/password.
+		# Playing quizzes (create/get/result) stays public.
+		@admin {
+			path /api/question /api/question/*
+			not method GET
+		}
+		basic_auth @admin {
+			{$ADMIN_USER} {$ADMIN_HASH}
+		}
+
+		uri strip_prefix /api
+		reverse_proxy backend:8080
+	}
+
+	# Everything else: the React app
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
