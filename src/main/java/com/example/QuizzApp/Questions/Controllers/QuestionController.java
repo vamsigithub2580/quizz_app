@@ -23,6 +23,11 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.getAllQuestions());
     }
 
+    @GetMapping("/Hello")
+    public String sayHello(){
+        return "HEllo vamsi!";
+    }
+
     @PostMapping("/")
     public ResponseEntity<String> createQuizz(@RequestBody Question question){
         questionService.createQuestion(question);

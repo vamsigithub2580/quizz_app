@@ -51,7 +51,7 @@ public class QuizzService {
         List<Question> questions = quizz.getQuestions();
         int i = 0, right = 0;
         for(Question question : questions){
-            if(question.getRightAnswer().equals(responses.get(i).getRightAnswer()))
+            if(question.getRightAnswer().equals(responses.get(i).getResponse()))
                 right++;
             i++;
         }
