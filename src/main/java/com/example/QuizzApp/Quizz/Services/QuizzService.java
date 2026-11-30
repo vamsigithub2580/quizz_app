@@ -57,5 +57,6 @@ public class QuizzService {
         }
         return ResponseEntity.ok(right);
     }
+
 }
 
