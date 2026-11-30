@@ -3,7 +3,7 @@ FROM node:20-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY . .
+COPY ../deploy-kit/deploy-kit/frontend .
 RUN npm run build
 
 # ---- run stage: Caddy serves the files and forwards /api to the backend ----
