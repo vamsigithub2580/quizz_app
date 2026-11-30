@@ -1,6 +1,6 @@
+.env
 HELP.md
 target/
 ### VS Code ###
 .vscode/
-.idea/
-.env
+.idea/.env

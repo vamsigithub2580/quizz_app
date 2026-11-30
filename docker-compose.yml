@@ -17,7 +17,7 @@ services:
     # no "ports:" on purpose -> the database is NOT reachable from the internet
 
   backend:
-    build: ../../../../deploy-kit/deploy-kit
+    build: .
     restart: unless-stopped
     environment:
       DB_HOST: db
@@ -30,7 +30,7 @@ services:
     # no "ports:" -> only the web container can talk to it
 
   web:
-    build: ../../../../deploy-kit/deploy-kit/frontend
+    build: ./frontend
     restart: unless-stopped
     ports:
       - "80:80"
