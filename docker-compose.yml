@@ -2,45 +2,54 @@ services:
   db:
     image: mysql:8
     restart: unless-stopped
+
     environment:
       MYSQL_DATABASE: quizz_db
       MYSQL_USER: quizz
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+
     volumes:
-      - db_data:/var/lib/mysql        # data survives container restarts
+      - db_data:/var/lib/mysql
+
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
-    # no "ports:" on purpose -> the database is NOT reachable from the internet
 
   backend:
-    build: .
+    image: quizz-backend:local
     restart: unless-stopped
+
     environment:
       DB_HOST: db
+      DB_PORT: 3306
       DB_NAME: quizz_db
       DB_USER: quizz
       DB_PASSWORD: ${DB_PASSWORD}
+      SWAGGER_ENABLED: "false"
+      FRONTEND_URL: http://localhost:8081
+
     depends_on:
       db:
         condition: service_healthy
-    # no "ports:" -> only the web container can talk to it
 
   web:
-    build: ./frontend
+    image: quizz-frontend:local
     restart: unless-stopped
+
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8081:80"
+
     environment:
-      DOMAIN: ${DOMAIN}
+      DOMAIN: ":80"
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_HASH: ${ADMIN_HASH}
+
     volumes:
-      - caddy_data:/data              # keeps HTTPS certificates
+      - caddy_data:/data
+
     depends_on:
       - backend
 
