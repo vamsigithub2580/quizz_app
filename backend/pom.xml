@@ -123,7 +123,28 @@
 					</execution>
 				</executions>
 			</plugin>
+			<plugin>
+				<groupId>org.graalvm.buildtools</groupId>
+				<artifactId>native-maven-plugin</artifactId>
+				<version>1.1.18</version>
+				<extensions>true</extensions>
+			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- H2 is used only by CI for tests and Spring AOT analysis.
+		     Production deployments continue to use the configured MySQL driver. -->
+		<profile>
+			<id>native-ci-h2</id>
+			<dependencies>
+				<dependency>
+					<groupId>com.h2database</groupId>
+					<artifactId>h2</artifactId>
+					<scope>runtime</scope>
+				</dependency>
+			</dependencies>
+		</profile>
+	</profiles>
 
 </project>

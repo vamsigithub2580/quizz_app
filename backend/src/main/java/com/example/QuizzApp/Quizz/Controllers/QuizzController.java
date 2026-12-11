@@ -33,6 +33,6 @@ public class QuizzController {
 
     @PostMapping("/result/{id}")
     public ResponseEntity<Integer> calculateResult(@PathVariable Integer id, @RequestBody List<Response> responses){
-        return quizzService.caluclateResult(id, responses);
+        return quizzService.calculateResult(id, responses);
     }
 }
