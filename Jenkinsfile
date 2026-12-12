@@ -98,9 +98,15 @@ stage('Verify Deployment') {
 
                     Write-Host "Checking backend health..."
 
-                    $health = Invoke-RestMethod `
-                        -Uri "http://localhost:8081/api/actuator/health" `
-                        -TimeoutSec 10
+                    $response = curl.exe -fsS --max-time 10 http://localhost:8081/api/actuator/health
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Backend HTTP health check failed"
+                    }
+                    
+
+                    $health = $response | ConvertFrom-Json
+
 
                     Write-Host "Application health: $($health.status)"
 
