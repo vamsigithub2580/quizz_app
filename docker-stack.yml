@@ -61,6 +61,15 @@ services:
 
     networks:
       - app_network
+    
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      
+     
 
     deploy:
       replicas: 1
@@ -97,6 +106,13 @@ services:
     
     networks:
       - app_network
+    
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
     deploy:
       replicas: 1

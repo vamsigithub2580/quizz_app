@@ -43,11 +43,39 @@ pipeline {
             }
         }
 
-        stage('Verify Deployment') {
-            steps {
-                bat 'docker stack services quizz'
+stage('Verify Deployment') {
+    steps {
+        bat 'docker stack services quizz'
+
+        timeout(time: 3, unit: 'MINUTES') {
+            retry(10) {
+                sleep time: 10, unit: 'SECONDS'
+
+                bat '''
+                    @echo off
+
+                    echo Checking backend image...
+                    docker service inspect quizz_backend --format "{{.Spec.TaskTemplate.ContainerSpec.Image}}" | findstr /X /L "quizz-backend:%BUILD_NUMBER%"
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking frontend image...
+                    docker service inspect quizz_web --format "{{.Spec.TaskTemplate.ContainerSpec.Image}}" | findstr /X /L "quizz-frontend:%BUILD_NUMBER%"
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking frontend availability...
+                    curl.exe -fsS --max-time 10 http://localhost:8081/ -o NUL
+                    if errorlevel 1 exit /b 1
+
+                    echo Checking backend health...
+                    curl.exe -fsS --max-time 10 http://localhost:8081/api/actuator/health
+                    if errorlevel 1 exit /b 1
+
+                    echo Deployment verification successful.
+                '''
             }
         }
+    }
+}
     }
 
     post {
