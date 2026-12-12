@@ -4,6 +4,7 @@ pipeline {
     options {
         disableConcurrentBuilds()
         timestamps()
+        skipDefaultCheckout(true)
     }
 
     stages {
