@@ -26,13 +26,34 @@ pipeline {
                 bat 'docker build -t quizz-frontend:%BUILD_NUMBER% ./frontend'
             }
         }
+
+        stage('Deploy to Docker Swarm') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'quizz-admin-credentials',
+                    usernameVariable: 'ADMIN_USER',
+                    passwordVariable: 'ADMIN_HASH'
+                )]) {
+                    bat '''
+                        @echo off
+                        set "IMAGE_TAG=%BUILD_NUMBER%"
+                        docker stack deploy --resolve-image never --detach=false -c docker-stack.yml quizz
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                bat 'docker stack services quizz'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application images built successfully'
+            echo 'Application build and deployment completed successfully'
         }
-
         failure {
             echo 'Pipeline failed. Check console output.'
         }
