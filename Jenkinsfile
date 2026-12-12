@@ -1,4 +1,4 @@
-pipeline {
+pipeline { 
     agent any
 
     options {
@@ -51,26 +51,64 @@ stage('Verify Deployment') {
             retry(10) {
                 sleep time: 10, unit: 'SECONDS'
 
-                bat '''
-                    @echo off
+                powershell '''
+                    $ErrorActionPreference = "Stop"
 
-                    echo Checking backend image...
-                    docker service inspect quizz_backend --format "{{.Spec.TaskTemplate.ContainerSpec.Image}}" | findstr /X /L "quizz-backend:%BUILD_NUMBER%"
-                    if errorlevel 1 exit /b 1
+                    Write-Host "Checking backend image..."
 
-                    echo Checking frontend image...
-                    docker service inspect quizz_web --format "{{.Spec.TaskTemplate.ContainerSpec.Image}}" | findstr /X /L "quizz-frontend:%BUILD_NUMBER%"
-                    if errorlevel 1 exit /b 1
+                    $backendImage = docker service inspect quizz_backend --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'
 
-                    echo Checking frontend availability...
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Backend inspection failed"
+                    }
+
+                    $expectedBackend = "quizz-backend:$env:BUILD_NUMBER"
+
+                    Write-Host "Expected: $expectedBackend"
+                    Write-Host "Actual:   $backendImage"
+
+                    if ($backendImage.Trim() -ne $expectedBackend) {
+                        throw "Backend image mismatch"
+                    }
+
+                    Write-Host "Checking frontend image..."
+
+                    $frontendImage = docker service inspect quizz_web --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Frontend inspection failed"
+                    }
+
+                    $expectedFrontend = "quizz-frontend:$env:BUILD_NUMBER"
+
+                    Write-Host "Expected: $expectedFrontend"
+                    Write-Host "Actual:   $frontendImage"
+
+                    if ($frontendImage.Trim() -ne $expectedFrontend) {
+                        throw "Frontend image mismatch"
+                    }
+
+                    Write-Host "Checking frontend availability..."
+
                     curl.exe -fsS --max-time 10 http://localhost:8081/ -o NUL
-                    if errorlevel 1 exit /b 1
 
-                    echo Checking backend health...
-                    curl.exe -fsS --max-time 10 http://localhost:8081/api/actuator/health
-                    if errorlevel 1 exit /b 1
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Frontend HTTP check failed"
+                    }
 
-                    echo Deployment verification successful.
+                    Write-Host "Checking backend health..."
+
+                    $health = Invoke-RestMethod `
+                        -Uri "http://localhost:8081/api/actuator/health" `
+                        -TimeoutSec 10
+
+                    Write-Host "Application health: $($health.status)"
+
+                    if ($health.status -ne "UP") {
+                        throw "Backend is unhealthy"
+                    }
+
+                    Write-Host "Deployment verification successful."
                 '''
             }
         }
