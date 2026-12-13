@@ -31,6 +31,14 @@ services:
     deploy:
       replicas: 1
 
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
       placement:
         constraints:
           - node.role == manager
@@ -74,6 +82,14 @@ services:
     deploy:
       replicas: 1
 
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+
       restart_policy:
         condition: on-failure
         delay: 15s
@@ -116,6 +132,14 @@ services:
 
     deploy:
       replicas: 1
+
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 32M
 
       restart_policy:
         condition: on-failure
