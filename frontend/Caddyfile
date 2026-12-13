@@ -2,12 +2,6 @@
 	encode gzip
 
 	# Swagger is never exposed publicly
-	handle /api/docs* {
-		respond 404
-	}
-	handle /api/api-docs* {
-		respond 404
-	}
 
 	# API: strip the /api prefix and forward to Spring Boot
 	handle /api/* {
@@ -22,7 +16,9 @@
 		}
 
 		uri strip_prefix /api
-		reverse_proxy backend:8080
+		reverse_proxy backend:8080 {
+			header_up X-Forwarded-Prefix /api
+		}
 	}
 
 	# Everything else: the React app

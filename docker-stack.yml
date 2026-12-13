@@ -60,7 +60,8 @@ services:
       DB_NAME: quizz_db
       DB_USER: quizz
       SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
-      SWAGGER_ENABLED: "false"
+      SWAGGER_ENABLED: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       FRONTEND_URL: http://localhost:8081
 
     secrets:
